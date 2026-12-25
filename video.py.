@@ -1,0 +1,63 @@
+
+import json
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+OUTPUT = ROOT / "output"
+
+def create_video(script_file):
+    with open(script_file, encoding="utf-8") as f:
+        script = json.load(f)
+
+    folder = script_file.parent
+    style = script["style"]
+
+    audio = folder / f"{style}_voice.mp3"
+    video = folder / f"{style}_video.mp4"
+
+    if not audio.exists():
+        print(f"Missing voice file: {audio}")
+        return
+
+    duration = sum(
+        scene["duration"] for scene in script["scenes"]
+    )
+
+    product = script["product"].replace("'", "")
+
+    command = [
+        "ffmpeg", "-y",
+        "-f", "lavfi",
+        "-i", "color=c=0x17233b:s=1080x1920:r=30",
+        "-i", str(audio),
+        "-t", str(duration),
+        "-vf",
+        "drawtext=text='JARVIS AI':"
+        "fontcolor=white:fontsize=65:"
+        "x=(w-text_w)/2:y=h/3,"
+        f"drawtext=text='{product}':"
+        "fontcolor=white:fontsize=55:"
+        "x=(w-text_w)/2:y=h/2",
+        "-c:v", "libx264",
+        "-pix_fmt", "yuv420p",
+        "-c:a", "aac",
+        "-shortest",
+        str(video)
+    ]
+
+    subprocess.run(command, check=True)
+    print(f"Video created: {video}")
+
+def main():
+    scripts = list(OUTPUT.glob("*/*_script.json"))
+
+    if not scripts:
+        print("No scripts found. Run jarvis.py first.")
+        return
+
+    for script_file in scripts:
+        create_video(script_file)
+
+if __name__ == "__main__":
+    main()
