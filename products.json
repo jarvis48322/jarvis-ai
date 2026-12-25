@@ -1,0 +1,20 @@
+{
+  "products": [
+    {
+      "id": "product_001",
+      "name": "Lint Remover",
+      "price": "₹429 onwards",
+      "description": "A handy device for removing lint from clothes",
+      "features": [
+        "Easy to use",
+        "Portable",
+        "Useful for everyday clothing care"
+      ],
+      "audience": "People who want to keep clothes looking neat",
+      "website": "https://textilezzone.store.shoopy.in",
+      "video_styles": ["cinematic", "influencer"],
+      "language": "Hindi",
+      "duration": 30
+    }
+  ]
+}
